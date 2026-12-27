@@ -979,8 +979,16 @@ int m68k_execute(int num_cycles)
 			/* Set the address space for reads */
 			m68ki_use_data_space(); /* auto-disable (see m68kcpu.h) */
 
-			/* Call external hook to peek at CPU */
+			/* A specified hook can stop before the next opcode.  The
+			 * runtime callback is void, and the disabled hook is empty. */
+#if M68K_INSTRUCTION_HOOK == OPT_SPECIFY_HANDLER
+			if (m68ki_instr_hook(REG_PC)) {
+				m68k_end_timeslice();
+				break;
+			}
+#else
 			m68ki_instr_hook(REG_PC); /* auto-disable (see m68kcpu.h) */
+#endif
 
 			/* Record previous program counter */
 			REG_PPC = REG_PC;
